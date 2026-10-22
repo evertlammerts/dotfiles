@@ -62,6 +62,5 @@ brew "awscli"
 
 cask "font-jetbrains-mono-nerd-font"
 cask "ghostty"
-cask "iterm2"
 cask "jetbrains-toolbox"
 cask "visual-studio-code"

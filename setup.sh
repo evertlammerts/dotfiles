@@ -5,8 +5,7 @@
 #   work      shared tools and configuration, with the GitHub key in Bitwarden
 #   personal  also the personal Brewfile, homelab hosts, huisarchief and the
 #             personal knowledge base in recall
-#   links     only link configuration, set the iTerm2 profile and set up commit
-#             signing, install nothing
+#   links     only link configuration and set up commit signing, install nothing
 
 SCRIPT_DIR="$(cd "$(dirname "${(%):-%N}")" && pwd)"
 PROFILE="${1:-}"
@@ -40,8 +39,7 @@ setup_directories() {
              "$HOME/.local/bin" \
              "$HOME/.config/git" \
              "$HOME/.config/ghostty" \
-             "$HOME/.ssh/control" \
-             "$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+             "$HOME/.ssh/control"
     chmod 700 "$HOME/.ssh" "$HOME/.ssh/control" || error "Failed to set permissions on ~/.ssh directories"
 }
 
@@ -76,6 +74,7 @@ install_packages() {
     fi
 
     herdr integration install claude >/dev/null || error "Failed to install herdr's Claude Code integration"
+    herdr integration install codex >/dev/null || error "Failed to install herdr's Codex integration"
     mutagen daemon register || error "Failed to register the Mutagen daemon"
 }
 
@@ -224,16 +223,6 @@ setup_macos() {
     fi
 }
 
-setup_iterm2() {
-    log "Linking iTerm2 profile..."
-    local profile="$SCRIPT_DIR/iterm2/dotfiles_profile.json"
-    # A backup copy in DynamicProfiles would load as a second profile with the same Guid.
-    ln -sf "$profile" "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles_profile.json" \
-        || error "Failed to link iTerm2 profile"
-    defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$(plutil -extract Profiles.0.Guid raw "$profile")" \
-        || error "Failed to set default iTerm2 profile"
-}
-
 setup_symlinks() {
     log "Setting up symlinks..."
 
@@ -316,7 +305,6 @@ main() {
         setup_zsh
     fi
     setup_symlinks
-    setup_iterm2
     setup_git_signing
     if [[ $STEP == all ]]; then
         setup_neovim

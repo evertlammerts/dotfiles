@@ -17,13 +17,14 @@ cd ~/projects/dotfiles
 ./setup.sh personal    # also homelab hosts, huisarchief and personal packages
 ```
 
-`./setup.sh <profile> links` only links the configuration, sets the iTerm2
-profile and sets up commit signing, without installing anything. Setup logs to
-`setup.log` next to the script.
+`./setup.sh <profile> links` only links the configuration and sets up commit
+signing, without installing anything. Setup logs to `setup.log` next to the
+script.
 
 The full run:
 
 - installs Homebrew and everything in `Brewfile` (and `personal/Brewfile`)
+- installs the herdr integrations for Claude Code and Codex
 - links GNU `timeout` from coreutils into `~/.local/bin`
 - installs Python 3.12 and 3.13 with uv, pins 3.13 globally, and installs the
   uv tools pre-commit, git-filter-repo, just and py-spy
@@ -32,7 +33,6 @@ The full run:
   writes the allowed signers file for SSH commit signing
 - sets Finder defaults, disables system sleep on the power adapter, and
   excludes `~/.cache` and `~/.ccache` from Time Machine
-- links the iTerm2 profile and makes it the default
 
 ## Work machines: approval for every commit and push
 
@@ -93,9 +93,9 @@ bypass it.
 | `gitignore_global` | `~/.gitignore_global` | |
 | `gitattributes` | `~/.gitattributes` | |
 | `ssh_config` | `~/.ssh/config` | Includes `~/.ssh/config.local` and `~/.ssh/config.personal` first |
-| `tmux.conf` | `~/.tmux.conf` | |
+| `tmux.conf` | `~/.tmux.conf` | Prefix `ctrl+a`, because herdr has `ctrl+b` |
+| `ghostty_config` | `~/.config/ghostty/config` | Solarized, light or dark following macOS |
 | `init.vim` | `~/.config/nvim/init.vim` | |
-| `iterm2/dotfiles_profile.json` | iTerm2 `DynamicProfiles` | |
 | `personal/zshenv` | `~/.zshenv.personal` | Personal profile only: recall searches the personal knowledge base too |
 | `personal/zshrc` | `~/.zshrc.personal` | Personal profile only |
 | `personal/ssh_config` | `~/.ssh/config.personal` | Personal profile only |
