@@ -4,5 +4,3 @@ font-size = 16
 font-feature = -calt, -liga, -dlig
 adjust-cell-width = 5%
 shell-integration-features = ssh-env,ssh-terminfo
-
-theme = light:iTerm2 Solarized Light,dark:iTerm2 Solarized Dark

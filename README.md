@@ -94,7 +94,7 @@ bypass it.
 | `gitattributes` | `~/.gitattributes` | |
 | `ssh_config` | `~/.ssh/config` | Includes `~/.ssh/config.local` and `~/.ssh/config.personal` first |
 | `tmux.conf` | `~/.tmux.conf` | Prefix `ctrl+a`, because herdr has `ctrl+b` |
-| `ghostty_config` | `~/.config/ghostty/config` | Solarized, light or dark following macOS |
+| `ghostty_config` | `~/.config/ghostty/config` | |
 | `init.vim` | `~/.config/nvim/init.vim` | |
 | `personal/zshenv` | `~/.zshenv.personal` | Personal profile only: recall searches the personal knowledge base too |
 | `personal/zshrc` | `~/.zshrc.personal` | Personal profile only |
