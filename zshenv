@@ -44,3 +44,6 @@ fi
 if [[ -r ~/.zshenv.personal ]]; then
     source ~/.zshenv.personal
 fi
+
+# Added by AIM CLI
+export PATH="$HOME/.aim/mcp-servers:$PATH"

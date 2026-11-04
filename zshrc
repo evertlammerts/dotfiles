@@ -90,3 +90,9 @@ eval "$(starship init zsh)"
 if (( $+commands[direnv] )); then
     eval "$(direnv hook zsh)"
 fi
+
+# IMDS is the only credential source on the EC2 boxes; on the Macs it is an SSRF target.
+[[ $OSTYPE == darwin* ]] && export AWS_EC2_METADATA_DISABLED=true
+
+# Added by AIM CLI
+export PATH="$HOME/.aim/mcp-servers:$PATH"
