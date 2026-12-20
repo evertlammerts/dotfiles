@@ -1,3 +1,9 @@
+# The GitHub key lives in Bitwarden, whose agent asks before every use. The .pub
+# file only names it. Other hosts keep macOS's own agent.
+Host github.com ssh.github.com gist.github.com
+    IdentityAgent ~/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
+    IdentityFile ~/.ssh/github-approval.pub
+
 # Homelab. LocalForward carries the huisarchief quack RPC, which binds
 # 127.0.0.1 on the server and is deliberately not exposed on the LAN. The
 # tunnel adds no listening port and no second credential path: reaching the

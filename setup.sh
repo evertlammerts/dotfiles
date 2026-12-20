@@ -159,6 +159,28 @@ setup_neovim() {
     fi
 }
 
+# Older commits verify only while the key that signed them stays listed.
+allow_signer() {
+    local email=$1 pub=$2
+    local signers="$HOME/.config/git/allowed_signers"
+    grep -qsF "$(awk '{print $2}' "$pub")" "$signers" && return
+    echo "$email $(cat "$pub")" >> "$signers" || error "Failed to write allowed_signers"
+}
+
+generate_key() {
+    local key=$1
+    shift
+    if [ -f "$key" ]; then
+        error "Missing $key.pub, regenerate it with ssh-keygen -y -f $key"
+        return 1
+    fi
+    log "Generating $key..."
+    if ! ssh-keygen -t ed25519 -f "$key" "$@"; then
+        error "Failed to generate $key"
+        return 1
+    fi
+}
+
 setup_git_signing() {
     log "Setting up SSH commit signing..."
     local key="$HOME/.ssh/id_ed25519"
@@ -175,21 +197,28 @@ setup_git_signing() {
         fi
         printf '[user]\n\tsigningkey = key::%s\n' "$(cat "$key.pub")" > "$HOME/.config/git/signing-key.gitconfig" \
             || error "Failed to write signing-key.gitconfig"
-    elif [ ! -f "$key.pub" ]; then
-        if [ -f "$key" ]; then
-            error "Missing $key.pub, regenerate it with ssh-keygen -y -f $key"
-            return
-        fi
-        log "Generating $key..."
-        if ! ssh-keygen -t ed25519 -C "$email" -f "$key"; then
-            error "Failed to generate $key"
-            return
-        fi
-        ssh-add --apple-use-keychain "$key" || error "Failed to add $key to ssh-agent and the keychain"
-        log "Add $key.pub to GitHub twice: as an authentication key and as a signing key"
+        allow_signer "$email" "$key.pub"
+        return
     fi
 
-    echo "$email $(cat "$key.pub")" > "$HOME/.config/git/allowed_signers" || error "Failed to write allowed_signers"
+    if [ ! -f "$key.pub" ] && generate_key "$key" -C "$email"; then
+        ssh-add --apple-use-keychain "$key" || error "Failed to add $key to ssh-agent and the keychain"
+        log "Add $key.pub to the hosts it opens, never to GitHub"
+    fi
+
+    local approval="$HOME/.ssh/github-approval.pub"
+    if [ ! -f "$approval" ]; then
+        error "Missing $approval: create the GitHub key in Bitwarden and save its public half there"
+    fi
+
+    # No passphrase, so that signing never waits. GitHub holds this key for
+    # signing only, so it cannot push.
+    local signing="$HOME/.ssh/evert-signing"
+    if [ ! -f "$signing.pub" ]; then
+        generate_key "$signing" -q -N '' -C "evert-signing, signing only" || return
+        log "Add $signing.pub to GitHub as a signing key only"
+    fi
+    allow_signer "$email" "$signing.pub"
 }
 
 setup_macos() {

@@ -29,8 +29,9 @@ The full run:
 - installs Python 3.12 and 3.13 with uv, pins 3.13 globally, and installs the
   uv tools pre-commit, git-filter-repo, just and py-spy
 - installs Oh My Zsh and the Neovim plugins
-- generates `~/.ssh/id_ed25519` on the personal profile if it is missing, and
-  writes the allowed signers file for SSH commit signing
+- generates `~/.ssh/id_ed25519` and `~/.ssh/evert-signing` on the personal
+  profile if they are missing, and adds the signing key to the allowed signers
+  file
 - sets Finder defaults, disables system sleep on the power adapter, and
   excludes `~/.cache` and `~/.ccache` from Time Machine
 
@@ -69,11 +70,41 @@ It stops the default paths, not a determined agent: committing with signing
 disabled, pushing to a URL with a token in it, and writes through `gh` all
 bypass it.
 
+## Personal machines: approval for GitHub over SSH
+
+On the personal profile commits are signed without a question, and GitHub over
+SSH asks in Bitwarden. Three keys, each with one job:
+
+| Key | Job | On GitHub as |
+|---|---|---|
+| `~/.ssh/evert-signing` | Signs commits, has no passphrase | Signing key |
+| SSH key item in Bitwarden, named by `~/.ssh/github-approval.pub` | Logs in to GitHub, asks every time | Authentication key |
+| `~/.ssh/id_ed25519` | Opens the homelab hosts | Not at all |
+
+Before running `./setup.sh personal`:
+
+1. In Bitwarden desktop, enable the SSH agent and set "Ask for authorization"
+   to Always.
+2. Create an SSH key item in Bitwarden, save its public half as
+   `~/.ssh/github-approval.pub`, and add it to GitHub as an authentication key.
+
+Repositories that coding agents may push to without a question go over HTTPS
+with a fine-grained token limited to them. Log `gh` in with that token, then in
+`~/.gitconfig.local` make `gh` the credential helper and rewrite each
+repository's address:
+
+```
+[credential "https://github.com"]
+	helper =
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[url "https://github.com/OWNER/REPO.git"]
+	insteadOf = git@github.com:OWNER/REPO.git
+```
+
 ## After setup
 
-- Add `~/.ssh/id_ed25519.pub` to GitHub as an authentication key and as a
-  signing key. Commits are signed with it, and GitHub shows them as unverified
-  until the signing key is registered.
+- On the personal profile, add `~/.ssh/evert-signing.pub` to GitHub as a
+  signing key. Commits show as unverified until it is registered.
 - Add `~/projects` to System Settings, Spotlight, Search Privacy so builds do
   not trigger indexing.
 - Put machine-specific settings in `~/.zshrc.local`, `~/.gitconfig.local` or
@@ -98,7 +129,7 @@ bypass it.
 | `init.vim` | `~/.config/nvim/init.vim` | |
 | `personal/zshenv` | `~/.zshenv.personal` | Personal profile only: recall searches the personal knowledge base too |
 | `personal/zshrc` | `~/.zshrc.personal` | Personal profile only |
-| `personal/ssh_config` | `~/.ssh/config.personal` | Personal profile only |
+| `personal/ssh_config` | `~/.ssh/config.personal` | Personal profile only: homelab hosts, GitHub through Bitwarden's SSH agent |
 | `work/zshenv` | `~/.zshenv.work` | Work profile only: Bitwarden SSH agent |
 | `work/gitconfig` | `~/.gitconfig.work` | Work profile only: SSH push, no HTTPS credentials |
 
